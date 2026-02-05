@@ -1,7 +1,8 @@
-# Test files
-*.json
+# Test result files (but keep test fixtures)
 plan.txt
 tfplan
+/plan.json
+/outputs.json
 
 # IDE files
 .idea/

@@ -20,6 +20,13 @@ terraform-policies/
 │   ├── compute.rego    # Compute instance policies (future)
 │   ├── networking.rego # Networking policies (future)
 │   └── common.rego     # Shared policies for all resources
+├── tests/
+│   ├── plan-valid.json      # Valid configuration (passes all checks)
+│   ├── plan-low-ttl.json    # Invalid TTL (fails policy)
+│   ├── plan-missing-dot.json # Invalid FQDN (fails policy)
+│   ├── plan-high-ttl.json   # High TTL (warning only)
+│   └── README.md            # Test documentation
+├── test-policies.sh    # Script to run all tests locally
 └── README.md
 ```
 
@@ -91,7 +98,23 @@ curl -L https://github.com/open-policy-agent/conftest/releases/download/v0.49.1/
 mv conftest /usr/local/bin/
 ```
 
-Test policies against a Terraform plan:
+### Test with Sample Fixtures
+
+Run the test suite with provided sample plans:
+```bash
+./test-policies.sh
+```
+
+Or test individual fixtures:
+```bash
+conftest test tests/plan-valid.json -p policies/      # Should pass
+conftest test tests/plan-low-ttl.json -p policies/    # Should fail (TTL too low)
+conftest test tests/plan-missing-dot.json -p policies/ # Should fail (missing dot)
+conftest test tests/plan-high-ttl.json -p policies/   # Should warn (TTL high)
+```
+
+### Test Against Your Own Terraform Plan
+
 ```bash
 terraform plan -out=tfplan
 terraform show -json tfplan > plan.json
