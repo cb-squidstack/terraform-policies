@@ -1,0 +1,41 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.5.0",
+  "resource_changes": [
+    {
+      "address": "module.compute.google_compute_instance.demo[0]",
+      "module_address": "module.compute",
+      "mode": "managed",
+      "type": "google_compute_instance",
+      "name": "demo",
+      "index": 0,
+      "provider_name": "registry.terraform.io/hashicorp/google",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "demo-app",
+          "machine_type": "n1-standard-1",
+          "zone": "us-central1-a",
+          "boot_disk": [
+            {
+              "initialize_params": [
+                {
+                  "size": 50,
+                  "type": "pd-standard",
+                  "image": "debian-cloud/debian-11"
+                }
+              ]
+            }
+          ],
+          "network_interface": [
+            {
+              "network": "default"
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}

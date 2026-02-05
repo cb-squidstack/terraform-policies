@@ -17,15 +17,19 @@ This repository contains centralized policy definitions that are enforced during
 terraform-policies/
 ├── policies/
 │   ├── dns.rego        # DNS-specific policies
-│   ├── compute.rego    # Compute instance policies (future)
+│   ├── compute.rego    # Compute instance policies
 │   ├── networking.rego # Networking policies (future)
 │   └── common.rego     # Shared policies for all resources
 ├── tests/
-│   ├── plan-valid.json      # Valid configuration (passes all checks)
-│   ├── plan-low-ttl.json    # Invalid TTL (fails policy)
-│   ├── plan-missing-dot.json # Invalid FQDN (fails policy)
-│   ├── plan-high-ttl.json   # High TTL (warning only)
-│   └── README.md            # Test documentation
+│   ├── plan-valid.json              # Valid DNS config (passes)
+│   ├── plan-low-ttl.json            # Invalid DNS TTL (fails)
+│   ├── plan-missing-dot.json        # Invalid DNS FQDN (fails)
+│   ├── plan-high-ttl.json           # High DNS TTL (warning)
+│   ├── plan-compute-valid.json      # Valid compute instance (passes)
+│   ├── plan-compute-large-instance.json # Large instance (warning)
+│   ├── plan-compute-expensive.json  # Expensive instance (fails)
+│   ├── plan-compute-large-disk.json # Large disk (fails)
+│   └── README.md                    # Test documentation
 ├── test-policies.sh    # Script to run all tests locally
 └── README.md
 ```
@@ -37,6 +41,13 @@ Policies for GCP Cloud DNS resources:
 - **TTL Minimum**: Enforces DNS TTL >= 300 seconds
 - **FQDN Format**: Ensures DNS names end with a dot (GCP requirement)
 - **TTL Warning**: Warns if TTL > 1 hour (slower update propagation)
+
+### `compute.rego`
+Policies for GCP Compute Engine instances:
+- **Instance Type Restrictions**: Blocks expensive instance types (n1-standard-8 and larger)
+- **Instance Size Warnings**: Warns about relatively large instances (n1-standard-4, etc.)
+- **Disk Size Limits**: Enforces maximum boot disk size of 500GB
+- **Disk Size Warnings**: Warns if disk size exceeds 200GB
 
 ### `common.rego`
 Shared policies that apply to all Terraform resources:
@@ -74,11 +85,12 @@ deny[msg] {
 
 ### For New Resource Types
 
-1. Create `policies/compute.rego` or `policies/networking.rego`
+1. Create new `.rego` file in `policies/` directory (e.g., `policies/networking.rego`)
 2. Use `package main` (required for Conftest)
 3. Define `deny[msg]` for blocking policies or `warn[msg]` for warnings
-4. Test locally with: `conftest test <plan.json> -p policies/`
-5. Commit and push to `main` branch
+4. Create test fixtures in `tests/` directory
+5. Test locally with: `conftest test tests/<your-test>.json -p policies/`
+6. Commit and push to `main` branch
 
 ### For Common Policies
 
@@ -170,6 +182,12 @@ FAIL - DNS TTL must be at least 300 seconds, got 60 for module.dns.google_dns_re
 6. Merge to `main` - policies automatically used in next workflow run
 
 ## Version History
+
+- **v1.1** - Added compute instance policies and test suite
+  - Compute instance type restrictions
+  - Disk size limits and warnings
+  - Comprehensive test fixtures for all policies
+  - Test runner script
 
 - **v1.0** - Initial DNS policies for GCP Cloud DNS
   - DNS TTL minimum (300s)
